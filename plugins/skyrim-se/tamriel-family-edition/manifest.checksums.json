@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1.0",
+  "sha256": {
+    "assets/textures/modest_tunic_swatch.png": "791224450be08c841635dc75282491ca1dbcbdeb08cd6c2af3cc828e1a3e8389",
+    "plugin.toml": "db6aa6a35347be373046c500058f37ccfaa72d85ad52a22cf8595b68565bcabd",
+    "recipes/audio_recipe.en-US.json": "ba39785aa0324ebf1add16e03b03117082fc2e7b8eb366beee646473f83f358c",
+    "recipes/subtitles.en-US.json": "a1eed010c6968c3ea026ccd811ee40e8be198b63e6eeda9131013e7c10fb7718"
+  }
+}
