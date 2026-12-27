@@ -1,51 +1,53 @@
-# SafeFrame Flagship Launch Plugin — Skyrim Special Edition (Creation Engine)
-# Strictly single-player, DMCA-safe declarative manifest (zero copyrighted assets bundled).
+# SafeFrame Flagship Launch Plugin — Watch Dogs 2 (Ubisoft Disrupt Engine)
+# Strictly single-player offline mode (-eac_launcher required; zero copyrighted assets bundled).
 
 schema_version = "1.1.0"
 min_app_version = "1.1.0"
 
 [plugin]
-id = "org.safeframe.skyrim-se-flagship"
-name = "Skyrim SE — Tamriel Family Edition"
+id = "org.safeframe.watch-dogs-2-flagship"
+name = "Watch Dogs 2 — Clean San Francisco"
 version = "0.1.0"
 authors = ["SafeFrame Engineering <community@safeframe.dev>"]
 license = "MIT"
-description = "Declarative modesty armor redirects, blood/gore reduction, and localized dialogue/subtitle recipes for The Elder Scrolls V: Skyrim Special Edition (Creation Engine)."
+description = "Declarative modesty redirects, billboard allowlisting, licensed radio muting, and localized dialogue/subtitle recipes for Watch Dogs 2 offline single-player (Ubisoft Disrupt Engine)."
 extends = []
 conflicts = []
 load_order_priority = 100
 
 [game]
-engine_profile = "creation_engine"
+engine_profile = "ubisoft_disrupt"
 
 [[game.variants]]
-id = "steam_se"
-label = "Steam Special Edition"
+id = "epic_ubisoft"
+label = "Epic Games / Ubisoft Connect"
+storefront = "epic"
+executable = "bin/WatchDogs2.exe"
+root_prefix = ""
+graphics_api = ["d3d11"]
+version_range = ">=1.17"
+exe_sha256 = [
+  "dbc465877dd69f9b2c97b6004d713fc2c2166298514af516aee8bf2fbd0a97f3"
+]
+
+[[game.variants]]
+id = "ubisoft_connect"
+label = "Ubisoft Connect Release"
+storefront = "ubisoft"
+executable = "bin/WatchDogs2.exe"
+root_prefix = ""
+graphics_api = ["d3d11"]
+version_range = ">=1.17"
+exe_sha256 = []
+
+[[game.variants]]
+id = "steam_standard"
+label = "Steam Release"
 storefront = "steam"
-executable = "SkyrimSE.exe"
+executable = "bin/WatchDogs2.exe"
 root_prefix = ""
 graphics_api = ["d3d11"]
-version_range = ">=1.6.0"
-exe_sha256 = []
-
-[[game.variants]]
-id = "gog_se"
-label = "GOG Special Edition"
-storefront = "gog"
-executable = "SkyrimSE.exe"
-root_prefix = ""
-graphics_api = ["d3d11"]
-version_range = ">=1.6.0"
-exe_sha256 = []
-
-[[game.variants]]
-id = "xbox_pc"
-label = "Xbox App / PC Game Pass"
-storefront = "xbox"
-executable = "SkyrimSE.exe"
-root_prefix = "Content/"
-graphics_api = ["d3d11"]
-version_range = ">=1.6.0"
+version_range = ">=1.17"
 exe_sha256 = []
 
 [[toggles]]
@@ -53,7 +55,7 @@ id = "nudity.female"
 ui_group = "Visual"
 label = "Female Nudity"
 type = "boolean"
-description = "Ensure vanilla covered undergarments remain active on female NPC meshes."
+description = "Redirect explicit female NPC appearances to clothed vanilla equivalents."
 [toggles.profile_defaults]
 solo = true
 family = true
@@ -64,7 +66,7 @@ id = "nudity.male"
 ui_group = "Visual"
 label = "Male Nudity"
 type = "boolean"
-description = "Ensure vanilla covered undergarments remain active on male NPC meshes."
+description = "Redirect explicit male NPC appearances to clothed vanilla equivalents."
 [toggles.profile_defaults]
 solo = true
 family = true
@@ -75,7 +77,7 @@ id = "modesty.immodest_clothing"
 ui_group = "Visual"
 label = "Immodest Clothing"
 type = "stepped"
-description = "Adjust coverage for immodest armor and tavern outfits."
+description = "Adjust coverage for immodest beachwear and nightlife outfits."
 levels = [
   { id = "off", label = "Off (Vanilla)" },
   { id = "standard", label = "Standard Modesty" },
@@ -91,7 +93,7 @@ id = "violence.blood_gore"
 ui_group = "Visual"
 label = "Blood & Gore"
 type = "stepped"
-description = "Reduce graphic blood decals and combat splatter."
+description = "Reduce graphic blood decals and combat effects."
 levels = [
   { id = "off", label = "Off (Vanilla)" },
   { id = "reduced", label = "Reduced Blood" },
@@ -118,10 +120,21 @@ id = "profanity.mild"
 ui_group = "Audio"
 label = "Mild Profanity"
 type = "boolean"
-description = "Filter mild oaths and coarse tavern banter."
+description = "Filter mild coarse language in dialogue and street banter."
 [toggles.profile_defaults]
 solo = false
 family = true
+streaming = true
+
+[[toggles]]
+id = "audio.licensed_music"
+ui_group = "Audio"
+label = "Mute Licensed Radio Music"
+type = "boolean"
+description = "Mute copyrighted car radio and venue tracks locally for stream-safe playback."
+[toggles.profile_defaults]
+solo = false
+family = false
 streaming = true
 
 [layer2.preset]
@@ -138,9 +151,9 @@ generated_by_studio_version = "0.1.0"
 
 [coverage]
 main_story_percent = 100.0
-side_quests_percent = 65.0
-dlc_covered = ["Dawnguard", "Hearthfire", "Dragonborn"]
-licensed_music_supported = false
+side_quests_percent = 50.0
+dlc_covered = ["Human Conditions", "No Compromise"]
+licensed_music_supported = true
 cutscenes_mode = "layer2_auto_wake"
 
 [layer2_gating]
@@ -149,32 +162,32 @@ enable_for_cutscenes = true
 wake_on_hash_mismatch = true
 
 [[vfs.redirect]]
-name = "Immodest Tavern Outfit Redirect"
-target_path = "Data/Meshes/clothes/wench/outfitf_0.nif"
-redirect_to = "Data/Meshes/clothes/barmaid/outfitf_0.nif"
+name = "San Francisco Modesty Patch Redirect"
+target_path = "data_win64/patch4_safeframe_modesty.dat"
+redirect_to = "data_win64/patch3.dat"
 optional = true
-variants = ["steam_se", "gog_se", "xbox_pc"]
+variants = ["epic_ubisoft", "ubisoft_connect", "steam_standard"]
 when = ["modesty.immodest_clothing>=standard"]
 
 [[gpu.texture_hash]]
-name = "Stone Shrine Statue Allowlist"
+name = "Street Art Mural Allowlist"
 action = "allowlist"
-target_hashes = ["0x2F88E11B0099AABB"]
+target_hashes = ["0x9988776655443322"]
 when = ["nudity.female"]
 
 [[gpu.texture_hash]]
-name = "Modest Linen Tunic Texture Swatch"
+name = "Clean San Francisco Billboard Swatch"
 action = "replace"
-target_hashes = ["0x7711CCDD88990011"]
-replacement_texture = "assets/textures/modest_tunic_swatch.png"
+target_hashes = ["0x11223344AABBCCDD"]
+replacement_texture = "assets/textures/clean_sf_billboard_swatch.png"
 when = ["modesty.immodest_clothing>=standard"]
 
 [[recipes.audio]]
 locale = "en-US"
 recipe_file = "recipes/audio_recipe.en-US.json"
 optional = false
-requires_path = "Data/Skyrim.esm"
-categories = ["profanity.strong", "profanity.mild"]
+requires_path = "data_win64/sound_english.dat"
+categories = ["profanity.strong", "profanity.mild", "audio.licensed_music"]
 
 [[recipes.subtitles]]
 locale = "en-US"

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1.0",
+  "sha256": {
+    "assets/textures/clean_sf_billboard_swatch.png": "791224450be08c841635dc75282491ca1dbcbdeb08cd6c2af3cc828e1a3e8389",
+    "plugin.toml": "46fb4ebc822f38ac192b528a6dbfe1993feb1d53015778d394a78bda99bd4bb3",
+    "recipes/audio_recipe.en-US.json": "4a570b1ba8d6c658f8057a134f193a70a3105e0c328754de7a77b72c273e02dc",
+    "recipes/subtitles.en-US.json": "bd7722d70f5e2050a741351a172c3662d4f21234095bc819af93b3b7e01bfb6b"
+  }
+}

@@ -2,7 +2,7 @@
   "$schema": "https://schemas.safeframe.dev/v1.1/audio_recipe.json",
   "schema_version": "1.1.0",
   "locale": "en-US",
-  "audio_format_profile": "creation_fuz_xwm",
+  "audio_format_profile": "wwise_pck",
   "defaults": {
     "fade_ms": 15,
     "pad_start_ms": 20,
@@ -10,14 +10,14 @@
   },
   "entries": [
     {
-      "asset_id": "Data/Sound/Voice/Skyrim.esm/malecommoner/dialogue_0001.fuz",
+      "asset_id": "sounddata/PC/sounds_eng.pck::alexandria_dialogue_0001.wem",
       "category": "dialogue.story",
       "expected_channels": 1,
-      "expected_sample_rate": 44100,
+      "expected_sample_rate": 48000,
       "cuts": [
         {
-          "start_ms": 400,
-          "end_ms": 760,
+          "start_ms": 340,
+          "end_ms": 680,
           "category": "profanity.mild",
           "lemma": "d_word",
           "confidence": 0.96,

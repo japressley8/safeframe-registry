@@ -2,14 +2,14 @@
   "$schema": "https://schemas.safeframe.dev/v1.1/subtitles.json",
   "schema_version": "1.1.0",
   "locale": "en-US",
-  "text_format_profile": "creation_strings",
-  "source_archive": "Data/Strings/Skyrim_English.DLSTRINGS",
+  "text_format_profile": "ubisoft_anvil_loc",
+  "source_archive": "DataPC.forge",
   "key_replacements": {
-    "0x0001A2B3": {
+    "aco_alexandria_0001": {
       "spans": [
         {
-          "start_char": 8,
-          "end_char": 12,
+          "start_char": 6,
+          "end_char": 10,
           "severity": "profanity.mild",
           "lemma": "d_word",
           "masked": "d***",
