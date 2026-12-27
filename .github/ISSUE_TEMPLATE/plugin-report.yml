@@ -1,0 +1,43 @@
+name: Report Plugin Issue / Missed Spot
+description: Report a game patch mismatch, false positive, audio pop, or missed spot in a published plugin.
+title: "[Plugin] "
+labels: ["plugin-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privacy Notice:** Do **NOT** attach explicit screenshots, slurs, or copyrighted game audio/assets. Share only anonymized metadata (such as SafeFrame's `Ctrl+Shift+M` missed-spot log snippet or version numbers).
+  - type: input
+    id: plugin_id
+    attributes:
+      label: Plugin ID & Version
+      placeholder: "e.g., org.safeframe.gtav-enhanced-reference v0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: Issue Category
+      options:
+        - Game Patch / Executable Hash Drift
+        - Missed Spot (Anonymized Metadata Only)
+        - False Positive
+        - Audio Click / Pop / Timing Issue
+        - Subtitle Mismatch
+        - Visual / Texture Alignment Bug
+    validations:
+      required: true
+  - type: input
+    id: game_version
+    attributes:
+      label: Game Version & Storefront
+      placeholder: "e.g., Epic Games v1.0.1158.16"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details (Spoiler-Free)
+      placeholder: "Describe what happened and paste any anonymized SafeFrame diagnostic details."
+    validations:
+      required: true

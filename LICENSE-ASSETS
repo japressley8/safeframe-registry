@@ -1,0 +1,21 @@
+# SafeFrame Hub — Community SFW Art Asset License (`CC-BY-4.0`)
+
+Original community-created SFW visual assets (`.png`, `.dds`, `.mesh`) included
+inside `plugins/**` in this repository are licensed under the
+**Creative Commons Attribution 4.0 International License (CC-BY-4.0)** unless a
+specific `plugin.toml` manifest explicitly declares another permissive license
+(such as `MIT` or `CC0-1.0`).
+
+- Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+- Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+## Attribution
+
+When redistributing or adapting SFW art assets from a plugin, attribute the
+authors listed in that plugin's `plugin.toml` (`[plugin].authors`) and link
+back to the plugin directory inside `https://github.com/japressley8/safeframe-registry`.
+
+## DMCA-Safe Guarantee
+
+No copyrighted game audio, voice lines, unmodified game textures, or proprietary
+game archives may be submitted to this repository.

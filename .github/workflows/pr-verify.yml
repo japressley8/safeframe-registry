@@ -1,0 +1,105 @@
+name: Verify Plugin PR (6-Gate CI)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  REGISTRY_CLI_URL: https://github.com/japressley8/safeframe-registry/releases/download/tooling%2Fregistry-cli-v0.1.0/registry-cli-windows-x64.exe
+  REGISTRY_CLI_SHA256: 2144f5d5ca87f37aef54ff19fa82ba7de10bdd888b753d987844fb8cda8972dd
+
+jobs:
+  verify-six-gates:
+    name: 6-Gate Safety & DMCA Verification
+    runs-on: windows-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Download & SHA-256 Verify Pinned registry-cli
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          Invoke-WebRequest -Uri $env:REGISTRY_CLI_URL -OutFile $out -UseBasicParsing
+          $actual = (Get-FileHash -Algorithm SHA256 $out).Hash.ToLower()
+          if ($actual -ne $env:REGISTRY_CLI_SHA256) {
+            throw "registry-cli SHA-256 mismatch! Expected $($env:REGISTRY_CLI_SHA256), got $actual"
+          }
+          Write-Host "Verified registry-cli SHA-256: $actual"
+
+      - name: Optional Gate 6 ONNX Vision Model Download
+        id: vision
+        shell: pwsh
+        env:
+          MODEL_URL: ${{ vars.SAFEVISION_GATE6_MODEL_URL }}
+          MODEL_SHA: ${{ vars.SAFEVISION_GATE6_MODEL_SHA256 }}
+          ORT_URL: ${{ vars.SAFEVISION_GATE6_ORT_URL }}
+          ORT_SHA: ${{ vars.SAFEVISION_GATE6_ORT_SHA256 }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not $env:MODEL_URL -or -not $env:MODEL_SHA) {
+            Write-Host "No SAFEVISION_GATE6_MODEL_URL configured — running Gate 6 structural verification."
+            "enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            exit 0
+          }
+          $modelPath = Join-Path $env:RUNNER_TEMP "gate6_model.onnx"
+          Invoke-WebRequest -Uri $env:MODEL_URL -OutFile $modelPath -UseBasicParsing
+          $actualModel = (Get-FileHash -Algorithm SHA256 $modelPath).Hash.ToLower()
+          if ($actualModel -ne $env:MODEL_SHA.ToLower()) {
+            throw "Gate 6 model SHA-256 mismatch! Expected $($env:MODEL_SHA), got $actualModel"
+          }
+          "enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "model_path=$modelPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ($env:ORT_URL -and $env:ORT_SHA) {
+            $ortPath = Join-Path $env:RUNNER_TEMP "onnxruntime.dll"
+            Invoke-WebRequest -Uri $env:ORT_URL -OutFile $ortPath -UseBasicParsing
+            $actualOrt = (Get-FileHash -Algorithm SHA256 $ortPath).Hash.ToLower()
+            if ($actualOrt -ne $env:ORT_SHA.ToLower()) {
+              throw "ORT DLL SHA-256 mismatch! Expected $($env:ORT_SHA), got $actualOrt"
+            }
+            "ort_path=$ortPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Run 6-Gate Strict Registry Verification
+        id: verify
+        shell: pwsh
+        run: |
+          $cli = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          $argsList = @("verify-registry", "plugins", "--strict", "--summary-md", "gate-summary.md")
+          if ("${{ steps.vision.outputs.enabled }}" -eq "true") {
+            $argsList += @("--vision-model", "${{ steps.vision.outputs.model_path }}", "--cpu-only")
+            if ("${{ steps.vision.outputs.ort_path }}") {
+              $argsList += @("--ort-dylib", "${{ steps.vision.outputs.ort_path }}")
+            } else {
+              $argsList += "--allow-vision-fallback"
+            }
+          }
+          & $cli @argsList
+          $code = $LASTEXITCODE
+          if (Test-Path "gate-summary.md") {
+            Get-Content "gate-summary.md" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          }
+          if ($code -ne 0) {
+            Write-Host "::error::6-gate verification failed. See Job Summary for details."
+            exit $code
+          }
+
+      - name: Post / Update PR Gate Summary Comment
+        if: always() && github.event_name == 'pull_request' && !github.event.pull_request.head.repo.fork
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if (-not (Test-Path "gate-summary.md")) { exit 0 }
+          try {
+            gh pr comment $env:PR_NUMBER --body-file gate-summary.md --repo $env:GITHUB_REPOSITORY
+          } catch {
+            Write-Host "Skipped PR comment (insufficient token permissions)."
+          }

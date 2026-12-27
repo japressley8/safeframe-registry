@@ -1,0 +1,161 @@
+name: Publish Packages, Signed Index & Web Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "registry-signing-key.pub"
+      - ".github/workflows/publish-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  REGISTRY_CLI_URL: https://github.com/japressley8/safeframe-registry/releases/download/tooling%2Fregistry-cli-v0.1.0/registry-cli-windows-x64.exe
+  REGISTRY_CLI_SHA256: 2144f5d5ca87f37aef54ff19fa82ba7de10bdd888b753d987844fb8cda8972dd
+  CATALOG_RELEASE_TAG: catalog-packages
+  SIGNING_KEY_ID: safeframe-hub-2026-01
+
+jobs:
+  build:
+    name: Package, Sign & Build Static Catalog
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download & SHA-256 Verify Pinned registry-cli
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          Invoke-WebRequest -Uri $env:REGISTRY_CLI_URL -OutFile $out -UseBasicParsing
+          $actual = (Get-FileHash -Algorithm SHA256 $out).Hash.ToLower()
+          if ($actual -ne $env:REGISTRY_CLI_SHA256) {
+            throw "registry-cli SHA-256 mismatch! Expected $($env:REGISTRY_CLI_SHA256), got $actual"
+          }
+          Write-Host "Verified registry-cli SHA-256: $actual"
+
+      - name: Build .sfpkg Archives & Signed index.json
+        shell: pwsh
+        env:
+          REGISTRY_SIGNING_PRIVATE_KEY: ${{ secrets.REGISTRY_SIGNING_PRIVATE_KEY }}
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not $env:REGISTRY_SIGNING_PRIVATE_KEY) {
+            throw "REGISTRY_SIGNING_PRIVATE_KEY secret is missing."
+          }
+          $cli = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          $releaseBase = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$($env:CATALOG_RELEASE_TAG)"
+          $pagesBase = "https://japressley8.github.io/safeframe-registry/"
+          $repoUrl = "https://github.com/$($env:GITHUB_REPOSITORY)"
+          $argsList = @(
+            "index", "plugins",
+            "--out-index", "dist/index.json",
+            "--out-sig", "dist/index.json.sig",
+            "--out-packages", "dist/packages",
+            "--release-base-url", $releaseBase,
+            "--registry-id", "org.safeframe.hub",
+            "--registry-name", "SafeFrame Hub",
+            "--registry-url", $pagesBase,
+            "--repo-url", $repoUrl,
+            "--key-id", $env:SIGNING_KEY_ID,
+            "--sign-key-env", "REGISTRY_SIGNING_PRIVATE_KEY",
+            "--strict"
+          )
+          if ($env:R2_PUBLIC_BASE_URL) {
+            $argsList += @("--mirror-base-url", $env:R2_PUBLIC_BASE_URL)
+          }
+          & $cli @argsList
+          if ($LASTEXITCODE -ne 0) {
+            throw "registry-cli index failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Verify Detached Ed25519 Signature
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $cli = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          & $cli verify-index dist/index.json --sig dist/index.json.sig --public-key-file registry-signing-key.pub
+          if ($LASTEXITCODE -ne 0) {
+            throw "Detached Ed25519 signature verification failed!"
+          }
+
+      - name: Publish Release Artifacts to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:CATALOG_RELEASE_TAG
+          $exists = $true
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) { $exists = $false }
+          if (-not $exists) {
+            gh release create $tag `
+              --repo $env:GITHUB_REPOSITORY `
+              --title "SafeFrame Hub — Published Plugin Packages" `
+              --notes "Automated verified .sfpkg plugin archives and signed index.json catalog published by GitHub Actions."
+          }
+          $assets = @("dist/index.json", "dist/index.json.sig", "registry-signing-key.pub", "dist/packages/SHA256SUMS.txt")
+          $pkgs = Get-ChildItem -Path "dist/packages" -Filter "*.sfpkg" -ErrorAction SilentlyContinue
+          foreach ($p in $pkgs) { $assets += $p.FullName }
+          gh release upload $tag @assets --clobber --repo $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed uploading release assets to $tag"
+          }
+
+      - name: Optional Cloudflare R2 Mirror (Dormant Unless Configured)
+        shell: pwsh
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          if (-not $env:R2_ACCESS_KEY_ID -or -not $env:R2_SECRET_ACCESS_KEY -or -not $env:R2_ENDPOINT -or -not $env:R2_BUCKET) {
+            Write-Host "Cloudflare R2 mirror not configured (0 USD GitHub Releases mode active). Skipping mirror step."
+            exit 0
+          }
+          $env:AWS_ACCESS_KEY_ID = $env:R2_ACCESS_KEY_ID
+          $env:AWS_SECRET_ACCESS_KEY = $env:R2_SECRET_ACCESS_KEY
+          $env:AWS_DEFAULT_REGION = "auto"
+          aws s3 sync dist/packages "s3://$($env:R2_BUCKET)/packages" --endpoint-url $env:R2_ENDPOINT --no-progress
+          aws s3 cp dist/index.json "s3://$($env:R2_BUCKET)/index.json" --endpoint-url $env:R2_ENDPOINT --content-type "application/json" --no-progress
+          aws s3 cp dist/index.json.sig "s3://$($env:R2_BUCKET)/index.json.sig" --endpoint-url $env:R2_ENDPOINT --content-type "application/json" --no-progress
+
+      - name: Generate Static Coverage Card Web Catalog
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $cli = Join-Path $env:RUNNER_TEMP "registry-cli.exe"
+          & $cli catalog dist/index.json --sig dist/index.json.sig --out-dir site --repo-slug $env:GITHUB_REPOSITORY
+          if ($LASTEXITCODE -ne 0) {
+            throw "registry-cli catalog generation failed!"
+          }
+
+      - name: Upload GitHub Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

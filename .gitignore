@@ -1,0 +1,9 @@
+site/
+dist/
+*.sfpkg
+gate-summary.md
+.env
+.env.*
+Thumbs.db
+Desktop.ini
+.DS_Store

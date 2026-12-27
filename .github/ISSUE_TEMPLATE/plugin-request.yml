@@ -1,0 +1,49 @@
+name: Request / Upvote a Game Plugin
+description: Request a content moderation plugin for a strictly single-player PC game.
+title: "[Request] "
+labels: ["game-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want a SafeFrame moderation plugin for a **strictly single-player** game? Search open issues first and give an existing request a **👍** reaction so community votes stay combined!
+  - type: input
+    id: game_title
+    attributes:
+      label: Game Title & Edition
+      placeholder: "e.g., Cyberpunk 2077 (Standard / Phantom Liberty)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: storefronts
+    attributes:
+      label: Storefront(s)
+      options:
+        - label: Steam
+        - label: Epic Games Store
+        - label: GOG
+        - label: Xbox App / PC Game Pass
+        - label: Other / DRM-Free
+  - type: checkboxes
+    id: single_player_confirm
+    attributes:
+      label: Single-Player & Anti-Cheat Check
+      options:
+        - label: I confirm this game is single-player (or has an official offline mode without active kernel anti-cheat like EAC/BattlEye/Vanguard/Ricochet).
+          required: true
+  - type: checkboxes
+    id: categories
+    attributes:
+      label: Desired Moderation Coverage
+      options:
+        - label: Explicit Nudity
+        - label: Immodest Clothing
+        - label: Profanity (Audio & Subtitles)
+        - label: Blood & Gore
+        - label: Licensed Radio / Music (Stream-Safe)
+        - label: Explicit Cutscenes / FMVs
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional Notes (Spoiler-Free)
+      placeholder: "Keep descriptions spoiler-free and avoid explicit quotes or screenshots."

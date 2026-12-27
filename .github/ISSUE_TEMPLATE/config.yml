@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Browse Live Coverage Card Catalog
+    url: https://japressley8.github.io/safeframe-registry/
+    about: Check existing single-player game coverage cards before requesting a new plugin.
+  - name: Core SafeFrame Documentation
+    url: https://github.com/japressley8/safeframe-registry#readme
+    about: Learn how SafeFrame Hub plugins, safety gates, and submissions work.
