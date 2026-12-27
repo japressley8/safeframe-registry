@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schemas.safeframe.dev/v1.1/audio_recipe.json",
+  "schema_version": "1.1.0",
+  "locale": "en-US",
+  "audio_format_profile": "rage_awc_pcm16le",
+  "defaults": {
+    "fade_ms": 15,
+    "pad_start_ms": 20,
+    "pad_end_ms": 20
+  },
+  "entries": [
+    {
+      "asset_id": "x64/audio/sfx/SS_FF.rpf::fam1.awc#0001",
+      "category": "dialogue.story",
+      "expected_channels": 1,
+      "expected_sample_rate": 48000,
+      "cuts": [
+        {
+          "start_ms": 450,
+          "end_ms": 920,
+          "category": "profanity.strong",
+          "lemma": "f_word",
+          "confidence": 0.98,
+          "review_state": "human_approved"
+        },
+        {
+          "start_ms": 1820,
+          "end_ms": 2210,
+          "category": "profanity.mild",
+          "lemma": "d_word",
+          "confidence": 0.91,
+          "review_state": "human_approved"
+        }
+      ]
+    },
+    {
+      "asset_id": "x64/audio/sfx/ANIMALS.rpf::boar_near.awc#0001",
+      "category": "sfx.synthetic_smoke",
+      "expected_channels": 1,
+      "expected_sample_rate": 48000,
+      "cuts": [
+        {
+          "start_ms": 80,
+          "end_ms": 240,
+          "category": "profanity.mild",
+          "lemma": "smoke_test",
+          "confidence": 1.0,
+          "review_state": "human_approved"
+        }
+      ]
+    }
+  ]
+}

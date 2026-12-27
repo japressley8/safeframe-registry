@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.safeframe.dev/v1.1/subtitles.json",
+  "schema_version": "1.1.0",
+  "locale": "en-US",
+  "text_format_profile": "rage_gxt2",
+  "source_archive": "x64b.rpf/data/lang/american_rel.rpf/fam1aud.gxt2",
+  "key_replacements": {
+    "0x0067A544": {
+      "spans": [
+        {
+          "start_char": 5,
+          "end_char": 11,
+          "severity": "profanity.strong",
+          "lemma": "f_word",
+          "masked": "f*****",
+          "euphemism": "freaking"
+        }
+      ]
+    },
+    "0x00A358F8": {
+      "spans": [
+        {
+          "start_char": 16,
+          "end_char": 22,
+          "severity": "profanity.mild",
+          "lemma": "d_word",
+          "masked": "d***",
+          "euphemism": "darn"
+        }
+      ]
+    }
+  },
+  "global_regex_fallbacks": [
+    {
+      "pattern": "\\b(f_word_placeholder)\\b",
+      "case_sensitive": false,
+      "severity": "profanity.strong",
+      "replace_with": "freak",
+      "exclude_keys": ["0x00202D6D"]
+    }
+  ]
+}
