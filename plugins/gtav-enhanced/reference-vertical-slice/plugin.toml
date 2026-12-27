@@ -1,0 +1,161 @@
+# SafeFrame Reference Plugin Fixture â€” Step 2 Vertical Slice (GTA V Enhanced / Epic Games)
+# Strictly compliant with Section 6.1 (v1.1) and AGENTS.md guardrails.
+# DMCA-safe declarative manifest only; zero copyrighted game assets bundled.
+
+schema_version = "1.1.0"
+min_app_version = "1.1.0"
+
+[plugin]
+id = "org.safeframe.gtav-enhanced-reference"
+name = "GTA V Enhanced â€” Phase 1 Reference Vertical Slice"
+version = "0.1.0"
+authors = ["SafeFrame Engineering <community@safeframe.dev>"]
+license = "MIT"
+description = "Step 2 vertical-slice reference fixture targeting modular NPC modesty redirection, single-mission dialogue audio/subtitle recipes, and DX12 Layer 2 gating for GTA V Enhanced Story Mode."
+extends = []
+conflicts = []
+load_order_priority = 100
+
+[game]
+engine_profile = "rage_enhanced"
+
+[[game.variants]]
+id = "epic_enhanced"
+label = "Epic Games â€” GTA V Enhanced"
+storefront = "epic"
+executable = "GTA5_Enhanced.exe"
+root_prefix = ""
+graphics_api = ["d3d12"]
+version_range = ">=1.0.1158.16"
+exe_sha256 = [
+  "b48e80f5fc899eb89e5dcc9f3b68e9551cc8dcfac78b2a940b207e569e9987ea"
+]
+
+# Author-Defined Toggles (Open-Ended Schema v1.1)
+[[toggles]]
+id = "nudity.female"
+ui_group = "Visual"
+label = "Female Nudity"
+type = "boolean"
+description = "Redirect explicit female NPC models and textures to clothed vanilla equivalents."
+[toggles.profile_defaults]
+solo = true
+family = true
+streaming = true
+
+[[toggles]]
+id = "nudity.male"
+ui_group = "Visual"
+label = "Male Nudity"
+type = "boolean"
+description = "Redirect explicit male NPC models and textures to clothed vanilla equivalents."
+[toggles.profile_defaults]
+solo = true
+family = true
+streaming = true
+
+[[toggles]]
+id = "modesty.immodest_clothing"
+ui_group = "Visual"
+label = "Immodest Clothing"
+type = "stepped"
+description = "Adjust coverage level for immodest vanilla costumes and beachwear."
+levels = [
+  { id = "off", label = "Off (Vanilla)" },
+  { id = "standard", label = "Standard Modesty" },
+  { id = "conservative", label = "Full Modesty" }
+]
+[toggles.profile_defaults]
+solo = "off"
+family = "conservative"
+streaming = "standard"
+
+[[toggles]]
+id = "violence.blood_gore"
+ui_group = "Visual"
+label = "Blood & Gore"
+type = "stepped"
+description = "Reduce graphic blood decals and visceral impact effects."
+levels = [
+  { id = "off", label = "Off (Vanilla)" },
+  { id = "reduced", label = "Reduced Blood" },
+  { id = "no_blood", label = "No Blood or Gore" }
+]
+[toggles.profile_defaults]
+solo = "off"
+family = "no_blood"
+streaming = "reduced"
+
+[[toggles]]
+id = "audio.licensed_music"
+ui_group = "Audio"
+label = "Mute Licensed Radio Music"
+type = "boolean"
+description = "Mute copyrighted in-game radio stations locally for DMCA-safe streaming."
+[toggles.profile_defaults]
+solo = false
+family = false
+streaming = true
+
+[audit]
+review_status = "human_verified"
+audio_reviewed_percent = 100.0
+visual_reviewed_percent = 100.0
+generated_by_studio_version = "0.1.0"
+
+[coverage]
+main_story_percent = 1.0
+side_quests_percent = 0.0
+dlc_covered = []
+licensed_music_supported = true
+cutscenes_mode = "layer2_auto_wake"
+
+[layer2_gating]
+disable_during_gameplay = true
+enable_for_cutscenes = true
+wake_on_hash_mismatch = true
+
+# Phase 1 Visual Vertical-Slice Target #1: Modular Vanilla Component Redirect (Zero 3D work, 0% copyright risk)
+[[vfs.redirect]]
+name = "Dedicated NPC Modesty Component Redirect"
+target_path = "x64e.rpf/models/cdimages/componentpeds_csb.rpf/csb_stripper_01.ydd"
+redirect_to = "x64e.rpf/models/cdimages/componentpeds_a_f_m.rpf/a_f_m_business_02.ydd"
+optional = false
+variants = ["epic_enhanced"]
+when = ["nudity.female"]
+
+# Phase 1 Visual Vertical-Slice Target #2: Stepped Immodest Clothing Redirect
+[[vfs.redirect]]
+name = "Beachwear NPC Standard Modesty Redirect"
+target_path = "x64e.rpf/models/cdimages/pedprops.rpf/a_f_y_beach_01_p.ytd"
+redirect_to = "x64e.rpf/models/cdimages/pedprops.rpf/a_f_y_business_01_p.ytd"
+optional = true
+variants = ["epic_enhanced"]
+when = ["modesty.immodest_clothing>=standard"]
+
+# Example GPU Hash Allowlist Rule (for Phase 3 Layer 2 contract testing)
+[[gpu.texture_hash]]
+name = "Museum Statue False-Positive Allowlist"
+action = "allowlist"
+target_hashes = ["0x3B128EFA90123456"]
+when = ["nudity.female"]
+
+# Phase 1 Audio & Subtitle Vertical-Slice Recipes (en-US)
+[[recipes.audio]]
+locale = "en-US"
+recipe_file = "recipes/audio_recipe.en-US.json"
+optional = false
+requires_path = "x64/audio/sfx/SS_FF.rpf"
+categories = ["profanity.strong", "profanity.slur", "profanity.mild"]
+
+[[recipes.subtitles]]
+locale = "en-US"
+recipe_file = "recipes/subtitles.en-US.json"
+optional = false
+
+[[gpu.texture_hash]]
+name = "Reference Safe Modesty Texture Swap"
+action = "replace"
+target_hashes = ["0x9C11A22B33445566"]
+replacement_texture = "assets/textures/modest_badge_reference.png"
+when = ["nudity.female"]
