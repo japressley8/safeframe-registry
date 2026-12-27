@@ -2,10 +2,10 @@
   "$schema": "https://schemas.safeframe.dev/v1.1/subtitles.json",
   "schema_version": "1.1.0",
   "locale": "en-US",
-  "text_format_profile": "redengine_json_cr2w",
-  "source_archive": "archive/pc/content/lang_en_text.archive",
+  "text_format_profile": "ubisoft_disrupt_loc",
+  "source_archive": "data_win64/patch_english.dat",
   "key_replacements": {
-    "cp77_prologue_0001": {
+    "wd2_intro_0001": {
       "spans": [
         {
           "start_char": 5,

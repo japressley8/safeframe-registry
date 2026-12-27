@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1.0",
+  "sha256": {
+    "assets/textures/clean_egypt_linen_swatch.png": "791224450be08c841635dc75282491ca1dbcbdeb08cd6c2af3cc828e1a3e8389",
+    "plugin.toml": "5d663c3b359d7096c73de53e7e965731d9349aa07828ab6470c6eb6732bf38e0",
+    "recipes/audio_recipe.en-US.json": "f77bb996821a48808840e65a01475fd99b98826557562d3fb2205e00ae00f5fc",
+    "recipes/subtitles.en-US.json": "e921c2131be9e95804352ed628668d70ef148fd51f3ebced391155f089a32ff7"
+  }
+}

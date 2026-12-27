@@ -2,7 +2,7 @@
   "$schema": "https://schemas.safeframe.dev/v1.1/audio_recipe.json",
   "schema_version": "1.1.0",
   "locale": "en-US",
-  "audio_format_profile": "wwise_wem_bnk",
+  "audio_format_profile": "ubisoft_disrupt_sbao",
   "defaults": {
     "fade_ms": 15,
     "pad_start_ms": 20,
@@ -10,25 +10,17 @@
   },
   "entries": [
     {
-      "asset_id": "archive/pc/content/lang_en_voice.archive::prologue_line_0001.wem",
+      "asset_id": "data_win64/sound_english.dat::dedsec_intro_0001.wem",
       "category": "dialogue.story",
       "expected_channels": 1,
       "expected_sample_rate": 48000,
       "cuts": [
         {
-          "start_ms": 320,
-          "end_ms": 690,
+          "start_ms": 300,
+          "end_ms": 650,
           "category": "profanity.strong",
           "lemma": "f_word",
           "confidence": 0.99,
-          "review_state": "human_approved"
-        },
-        {
-          "start_ms": 1240,
-          "end_ms": 1580,
-          "category": "profanity.mild",
-          "lemma": "d_word",
-          "confidence": 0.94,
           "review_state": "human_approved"
         }
       ]
