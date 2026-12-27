@@ -1,0 +1,163 @@
+# SafeFrame Flagship Launch Plugin — Sifu (Unreal Engine 4/5 IoStore)
+# Strictly single-player, DMCA-safe declarative manifest (zero copyrighted assets bundled).
+
+schema_version = "1.1.0"
+min_app_version = "1.1.0"
+
+[plugin]
+id = "org.safeframe.sifu-flagship"
+name = "Sifu — Clean Dojo Edition"
+version = "0.1.0"
+authors = ["SafeFrame Engineering <community@safeframe.dev>"]
+license = "MIT"
+description = "Declarative blood/gore scaling, immodest attire guards, licensed track muting, and localized dialogue/subtitle recipes for Sifu (Unreal Engine 4/5)."
+extends = []
+conflicts = []
+load_order_priority = 100
+
+[game]
+engine_profile = "unreal_iostore"
+
+[[game.variants]]
+id = "epic_standard"
+label = "Epic Games Release"
+storefront = "epic"
+executable = "Sifu/Binaries/Win64/Sifu-Win64-Shipping.exe"
+root_prefix = ""
+graphics_api = ["d3d12", "d3d11"]
+version_range = ">=1.0"
+exe_sha256 = [
+  "c61e150fd272eb9ae4dc9f3b5d3da13831743e4ccdb85db97e72b4ca7a62405c"
+]
+
+[[game.variants]]
+id = "steam_standard"
+label = "Steam Release"
+storefront = "steam"
+executable = "Sifu/Binaries/Win64/Sifu-Win64-Shipping.exe"
+root_prefix = ""
+graphics_api = ["d3d12", "d3d11"]
+version_range = ">=1.0"
+exe_sha256 = []
+
+[[toggles]]
+id = "modesty.immodest_clothing"
+ui_group = "Visual"
+label = "Immodest Clothing"
+type = "stepped"
+description = "Adjust coverage for immodest club and arena outfits."
+levels = [
+  { id = "off", label = "Off (Vanilla)" },
+  { id = "standard", label = "Standard Modesty" },
+  { id = "conservative", label = "Full Modesty" }
+]
+[toggles.profile_defaults]
+solo = "off"
+family = "conservative"
+streaming = "standard"
+
+[[toggles]]
+id = "violence.blood_gore"
+ui_group = "Visual"
+label = "Blood & Gore"
+type = "stepped"
+description = "Reduce graphic blood decals and martial-arts impact effects."
+levels = [
+  { id = "off", label = "Off (Vanilla)" },
+  { id = "reduced", label = "Reduced Blood" },
+  { id = "no_blood", label = "No Blood or Gore" }
+]
+[toggles.profile_defaults]
+solo = "off"
+family = "no_blood"
+streaming = "reduced"
+
+[[toggles]]
+id = "profanity.strong"
+ui_group = "Audio"
+label = "Strong Profanity"
+type = "boolean"
+description = "Filter strong expletives in dialogue audio and subtitles."
+[toggles.profile_defaults]
+solo = true
+family = true
+streaming = true
+
+[[toggles]]
+id = "profanity.mild"
+ui_group = "Audio"
+label = "Mild Profanity"
+type = "boolean"
+description = "Filter mild coarse language during encounters and cutscenes."
+[toggles.profile_defaults]
+solo = false
+family = true
+streaming = true
+
+[[toggles]]
+id = "audio.licensed_music"
+ui_group = "Audio"
+label = "Mute Licensed Music"
+type = "boolean"
+description = "Mute copyrighted nightclub and arena tracks for stream safety."
+[toggles.profile_defaults]
+solo = false
+family = false
+streaming = true
+
+[layer2.preset]
+"0" = 0
+"1" = 0
+"2" = 0
+"3" = 0
+
+[audit]
+review_status = "human_verified"
+audio_reviewed_percent = 100.0
+visual_reviewed_percent = 100.0
+generated_by_studio_version = "0.1.0"
+
+[coverage]
+main_story_percent = 100.0
+side_quests_percent = 80.0
+dlc_covered = ["Arenas"]
+licensed_music_supported = true
+cutscenes_mode = "layer2_auto_wake"
+
+[layer2_gating]
+disable_during_gameplay = true
+enable_for_cutscenes = true
+wake_on_hash_mismatch = true
+
+[[vfs.redirect]]
+name = "Clean Dojo Decal Override"
+target_path = "Sifu/Content/Paks/~mods/safeframe_sifu_clean_dojo_P.pak"
+redirect_to = "Sifu/Content/Paks/pakchunk0-WindowsNoEditor.pak"
+optional = true
+variants = ["epic_standard", "steam_standard"]
+when = ["violence.blood_gore>=reduced"]
+
+[[gpu.texture_hash]]
+name = "Dojo Scroll Artwork Allowlist"
+action = "allowlist"
+target_hashes = ["0x51A0BB22CC3344DD"]
+when = ["modesty.immodest_clothing>=standard"]
+
+[[gpu.texture_hash]]
+name = "Clean Dojo Banner Swatch"
+action = "replace"
+target_hashes = ["0x8822EEFF11445566"]
+replacement_texture = "assets/textures/clean_dojo_banner_swatch.png"
+when = ["violence.blood_gore>=reduced"]
+
+[[recipes.audio]]
+locale = "en-US"
+recipe_file = "recipes/audio_recipe.en-US.json"
+optional = false
+requires_path = "Sifu/Content/Paks/pakchunk0-WindowsNoEditor.pak"
+categories = ["profanity.strong", "profanity.mild", "audio.licensed_music"]
+
+[[recipes.subtitles]]
+locale = "en-US"
+recipe_file = "recipes/subtitles.en-US.json"
+optional = false

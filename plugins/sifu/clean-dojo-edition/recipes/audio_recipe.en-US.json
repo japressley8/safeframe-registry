@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.safeframe.dev/v1.1/audio_recipe.json",
+  "schema_version": "1.1.0",
+  "locale": "en-US",
+  "audio_format_profile": "wwise_wem_bnk",
+  "defaults": {
+    "fade_ms": 15,
+    "pad_start_ms": 20,
+    "pad_end_ms": 20
+  },
+  "entries": [
+    {
+      "asset_id": "Sifu/Content/WwiseAudio/en-US/club_dialogue_0001.wem",
+      "category": "dialogue.story",
+      "expected_channels": 1,
+      "expected_sample_rate": 48000,
+      "cuts": [
+        {
+          "start_ms": 280,
+          "end_ms": 620,
+          "category": "profanity.strong",
+          "lemma": "f_word",
+          "confidence": 0.98,
+          "review_state": "human_approved"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1.0",
+  "sha256": {
+    "assets/textures/modest_billboard_swatch.png": "791224450be08c841635dc75282491ca1dbcbdeb08cd6c2af3cc828e1a3e8389",
+    "plugin.toml": "2682f966f08b640b275ad1596f66806e472cc75a56548087fcd3c4b6c7a35333",
+    "recipes/audio_recipe.en-US.json": "c9f364b702f2840b4d89c87cf983d26a12e3b70a326d593c7f421b5de1ee7557",
+    "recipes/subtitles.en-US.json": "b2ba6e915e2b27653f1f9fc020582f3e4145c1cc37b752e7fa349dab9e381d1a"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.1.0",
+  "sha256": {
+    "assets/textures/clean_dojo_banner_swatch.png": "791224450be08c841635dc75282491ca1dbcbdeb08cd6c2af3cc828e1a3e8389",
+    "plugin.toml": "279c763c233ca57d2000cc85831a601a9de11cf92a4732465b2859e7a37fbaa8",
+    "recipes/audio_recipe.en-US.json": "cd72815bc67d6049d2f81b4f85aa8a880df9c5410b48840fa965387733e7b7a8",
+    "recipes/subtitles.en-US.json": "71ddb6c7e8cd0d982732f8e2bdd41c15331ba41c2583d46dd0fa8f83c79bd37e"
+  }
+}
